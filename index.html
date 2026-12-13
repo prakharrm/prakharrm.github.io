@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prakhar Mahant · Under construction</title>
+<style>
+*{box-sizing:border-box}
+body{background:#101112;color:#faf7ef;font:16px/1.5 system-ui,sans-serif;margin:0;min-height:100svh;display:grid;place-items:center}
+main{text-align:center;width:min(94vw,720px);padding:26px 0}
+svg{width:128px;display:block;margin:auto;color:#ffc057}
+#load{transform-origin:70px 9px;animation:swing 2.7s ease-in-out infinite alternate}
+#eyes{transform-origin:70px 62px;animation:blink 3s infinite}
+@keyframes swing{from{transform:rotate(-17deg)}to{transform:rotate(17deg)}}
+@keyframes blink{0%,90%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@media(prefers-reduced-motion:reduce){#load,#eyes{animation:none}}
+h1{font-size:clamp(36px,7vw,68px);letter-spacing:-.068em;line-height:1.02;margin:14px 0 18px;font-weight:680}
+h1 span{color:#ffc057}
+p{color:#b5b5b6;margin:auto;font-size:clamp(14px,3vw,17px);max-width:36ch;text-wrap:balance}
+section{margin:32px auto 0;width:min(90vw,410px);background:#191b1d;border:1px solid #343537;border-radius:20px;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font:13px monospace;color:#ccc}
+b{color:#ffc057;font-size:16px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:9px}
+button:hover{color:white}
+button:focus-visible{outline:2px solid #ffc057;outline-offset:-3px}
+#game{display:block;width:100%;padding:0;touch-action:manipulation;background:radial-gradient(#343639 1px,transparent 1px) center/18px 18px}
+canvas{display:block;width:100%}
+#hint{display:block;padding:14px;background:#ffc057;color:#191510;font-size:14px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 140 94" aria-hidden="true">
+<path d="M24 9H116" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+<g id="load">
+<path d="M70 10V30L46 52M70 30L94 52" stroke="#aaa" stroke-width="2" fill="none"/>
+<rect x="61" y="5" width="18" height="12" rx="3" fill="#ffe2a7"/>
+<rect x="41" y="49" width="58" height="29" rx="6" fill="#ed8050"/>
+<path d="M55 49a15 13 0 0 1 30 0M51 49H89" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+<g id="eyes"><circle cx="60" cy="62" r="3"/><circle cx="80" cy="62" r="3"/></g>
+<path d="M66 68q4 5 8 0" stroke="#191510" stroke-width="2" fill="none"/>
+</g></svg>
+<h1>Prakhar is building<br><span>something.</span></h1>
+<p>My portfolio is under construction. In the meantime, have some fun.</p>
+<section aria-label="Stack the bricks">
+<header><span aria-live="polite">Score <b id="score">0</b></span><button id="reset">↻ Restart</button></header>
+<button id="game"><canvas width="800" height="440" aria-hidden="true"></canvas><span id="hint">Tap or press Space to stack</span></button>
+</section>
+</main>
+<script>
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+const score=document.querySelector('#score'),hint=document.querySelector('#hint')
+const game=document.querySelector('#game')
+ctx.scale(2,2)
+let tower,x,direction,over,playing,frame,previous
+function brick(left,y,width,color){
+  ctx.fillStyle=color
+  ctx.beginPath()
+  ctx.roundRect(left,y,width,20,Math.min(4,width/2))
+  ctx.fill()
+  ctx.fillStyle='#0002'
+  ctx.fillRect(left,y+15,width,3)
+}
+function draw(){
+  ctx.clearRect(0,0,400,220)
+  const visible=tower.slice(-7)
+  const base=196-(visible.length-1)*23
+  visible.forEach((block,i)=>brick(block.x,196-i*23,block.w,i%2?'#e97c50':'#f39262'))
+  const top=tower.at(-1)
+  if(!over)brick(x,base-36,top.w,'#ffc057')
+}
+function tick(time){
+  const dt=Math.min(40,time-previous)/1000
+  previous=time
+  const edge=400-tower.at(-1).w
+  x+=direction*dt*Math.min(310,150+tower.length*9)
+  if(x>=edge||x<=0){x=Math.max(0,Math.min(x,edge));direction*=-1}
+  draw()
+  frame=requestAnimationFrame(tick)
+}
+function restart(){
+  cancelAnimationFrame(frame)
+  tower=[{x:124,w:152}]
+  x=0;direction=1;over=false
+  score.textContent=0
+  playing=!matchMedia('(prefers-reduced-motion: reduce)').matches
+  hint.textContent=playing?'Tap or press Space to stack':'Tap to start stacking'
+  previous=performance.now()
+  draw()
+  if(playing)frame=requestAnimationFrame(tick)
+}
+function stack(){
+  if(over){restart();return}
+  if(!playing){playing=true;hint.textContent='Tap or press Space to stack';previous=performance.now();frame=requestAnimationFrame(tick);return}
+  const top=tower.at(-1)
+  if(Math.abs(top.x-x)<5)x=top.x
+  const w=top.w-Math.abs(top.x-x)
+  if(w<1){
+    over=true;cancelAnimationFrame(frame)
+    hint.textContent='Oops! Score '+(tower.length-1)+' · Tap to play again'
+    return
+  }
+  tower.push({x:Math.max(top.x,x),w})
+  score.textContent=tower.length-1
+  direction=tower.length%2?1:-1
+  x=direction===1?0:400-w
+  draw()
+}
+game.onclick=stack
+document.querySelector('#reset').onclick=()=>{restart();game.focus({preventScroll:true})}
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'&&e.target!==document.querySelector('#reset')){
+    e.preventDefault()
+    if(!e.repeat)stack()
+  }
+})
+restart()
+</script>
+</body>
+</html>

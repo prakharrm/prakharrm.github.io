@@ -1,0 +1,10 @@
+exclude:
+  - analytics/
+  - README.md
+  - api/
+  - public/
+  - node_modules/
+  - package.json
+  - package-lock.json
+  - neon.ts
+  - vercel.json

@@ -1,0 +1,8 @@
+.env*
+.neon
+.build-check/
+analytics/.test-*
+analytics/*.pem
+analytics/*.db*
+analytics/*test.mjs
+node_modules/

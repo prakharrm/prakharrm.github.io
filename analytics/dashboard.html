@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Fieldnotes · Analytics</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1280px;padding:4vw;background:#0c0e11;color:#efeff1;font:14px/1.55 system-ui;font-variant-numeric:tabular-nums}
+header,form,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:-1px}h2{font-size:16px;margin-bottom:16px}
+small,label,p,th{color:#a0abba;font-weight:400}small{letter-spacing:2px;text-transform:uppercase}
+input,select,button{font:inherit;color:inherit;background:#20242b;border:1px solid #333943;border-radius:7px;padding:8px 11px;color-scheme:dark;max-width:100%}
+label>*{display:block}button{cursor:pointer}button:hover,button:focus,button.on,.primary{background:#bff692;color:#132510}
+form{align-items:end;margin:24px 0}
+article,aside{border:1px solid #282e36;background:#14171c;border-radius:14px;padding:20px;overflow:auto}
+.grid,#stats{display:grid;gap:14px;margin:16px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#stats{grid-template-columns:repeat(6,1fr)}strong{display:block;font-size:26px;letter-spacing:-1px}
+#login{max-width:360px;margin:20vh auto}#login input,#login label{width:100%}
+table{width:100%;border-collapse:collapse;text-align:right}td,th{padding:9px 6px;border-top:1px solid #252930;white-space:nowrap}
+td:first-child,th:first-child{text-align:left}td:first-child{white-space:normal;overflow-wrap:anywhere;min-width:120px}
+.grid article{max-height:380px}#bars{display:flex;height:175px;gap:2px;align-items:end;margin:18px 0;background:repeating-linear-gradient(#292d35 0 1px,transparent 1px 25%)}
+#bars button{padding:0;flex:1;min-width:2px;border:none;background:#83be70;border-radius:3px 3px 0 0}
+#bars button:hover,#bars button:focus{background:#defbb9}#error{color:#ffb18e}#detail{max-height:460px}a{color:#bff692}
+@media(max-width:950px){#stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:680px){.grid{grid-template-columns:100%}#stats{grid-template-columns:repeat(2,1fr)}article,aside{padding:14px}}
+</style>
+<script defer src="/dashboard.js"></script>
+<p id="error" role="alert"></p>
+<aside id="login" hidden><small>Prakhar Mahant</small><h1>Private analytics</h1>
+<form id="unlock"><label>Administrator token<input type="password" id="token" required autocomplete="current-password"></label><button class="primary">Sign in</button></form></aside>
+<main hidden id="app">
+<header><div><small>prakharmahant.me</small><h1>Traffic overview</h1></div><button id="logout">Sign out</button></header>
+<form id="filters"><label>From · UTC<input type="date" id="from" required></label><label>Through · UTC<input type="date" id="to" required></label>
+<label>Website<select id="site"><option value="">All sites</option></select></label>
+<label>Link<select id="ref"><option value="">All sessions</option></select></label><button class="primary">Apply</button></form>
+<div id="stats"></div>
+<article><div class="row"><h2>Daily traffic</h2><select id="metric" aria-label="Chart metric"><option value="views">Page views</option><option value="visitors">Visitors</option><option value="sessions">Sessions</option></select></div>
+<p id="readout"></p><div id="bars"></div><div class="row" id="axis"></div></article>
+<div class="grid" id="tables"></div>
+<article id="detail" hidden></article>
+<article><h2>Outreach links</h2><p>Filters include the entire session that opened a link. A forwarded link cannot identify a person.</p>
+<form id="create"><label>Campaign or client alias<input required maxlength="80" id="alias"></label><label>Code<input required pattern="[A-Za-z][A-Za-z0-9_\-]{0,47}" placeholder="td001" id="code"></label>
+<label>Destination<select id="destination"></select></label><button class="primary">Create link</button></form>
+<div id="links"></div></article></main></html>

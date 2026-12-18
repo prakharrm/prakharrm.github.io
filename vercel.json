@@ -1,0 +1,24 @@
+{
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": null,
+  "outputDirectory": "public",
+  "functions": {
+    "api/analytics.js": {
+      "includeFiles": "analytics/*.{html,js}",
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/:route(dashboard|dashboard\\.js|tracker\\.js|privacy|privacy\\.js|collect|login|logout|links|report|purge)",
+      "destination": "/api/analytics?route=:route"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/purge",
+      "schedule": "25 3 * * *"
+    }
+  ]
+}
